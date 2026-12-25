@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIIT Tracker (mockup)</title>
+<style>
+  :root {
+    --bg: #0f1216; --panel: #181d24; --panel2: #1f262f; --line: #2a323d;
+    --text: #e8ecf1; --muted: #8b97a6; --accent: #ff6b35; --accent2: #2dd4bf;
+    --ok: #4ade80; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 80px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .3px; }
+  h1 span { color: var(--accent); }
+  .badge { font-size: 12px; color: var(--muted); background: var(--panel); border: 1px solid var(--line);
+           padding: 4px 10px; border-radius: 999px; }
+  nav { display: flex; gap: 6px; background: var(--panel); padding: 4px; border-radius: var(--radius); margin-bottom: 16px; }
+  nav button { flex: 1; background: none; border: 0; color: var(--muted); padding: 10px; border-radius: 9px;
+               font: inherit; font-weight: 600; cursor: pointer; }
+  nav button.active { background: var(--panel2); color: var(--text); }
+  .view { display: none; } .view.active { display: block; }
+
+  .days { display: flex; gap: 8px; margin-bottom: 14px; }
+  .day { flex: 1; text-align: left; background: var(--panel); border: 1px solid var(--line); color: var(--text);
+         padding: 10px 12px; border-radius: var(--radius); cursor: pointer; font: inherit; }
+  .day small { display: block; color: var(--muted); font-size: 12px; }
+  .day.active { border-color: var(--accent); }
+  .day.done::after { content: "✓"; float: right; color: var(--ok); }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+          padding: 14px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 2px; font-size: 16px; display: flex; justify-content: space-between; gap: 8px; }
+  .card h3 .time { color: var(--accent2); font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .fmt { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+
+  .ex { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+  .ex:first-of-type { border-top: 0; }
+  .ex-name { font-weight: 600; margin-bottom: 6px; }
+  .sets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .set { display: flex; align-items: center; gap: 4px; background: var(--panel2); border: 1px solid var(--line);
+         border-radius: 9px; padding: 4px 6px; }
+  .set.done { border-color: var(--ok); }
+  .set .n { color: var(--muted); font-size: 12px; width: 14px; text-align: center; }
+  .set input[type=number] { width: 52px; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+                            border-radius: 6px; padding: 5px; font: inherit; text-align: center; }
+  .set .x { color: var(--muted); }
+  .set button { background: none; border: 1px solid var(--line); color: var(--muted); width: 28px; height: 28px;
+                border-radius: 50%; cursor: pointer; }
+  .set.done button { background: var(--ok); border-color: var(--ok); color: #0b1a10; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+  .rounds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .round { min-width: 44px; padding: 8px 10px; text-align: center; background: var(--panel2);
+           border: 1px solid var(--line); border-radius: 9px; color: var(--muted); cursor: pointer; user-select: none; }
+  .round.done { background: var(--accent); border-color: var(--accent); color: #1a0d06; font-weight: 700; }
+
+  .bar { height: 8px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 0; transition: width .25s; }
+  .progress-label { color: var(--muted); font-size: 13px; }
+
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  select, input[type=number], input[type=text], textarea, input[type=date] {
+    width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 9px; padding: 10px; font: inherit; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .primary { width: 100%; margin-top: 14px; background: var(--accent); color: #1a0d06; border: 0; font: inherit;
+             font-weight: 700; padding: 12px; border-radius: 10px; cursor: pointer; }
+  .log-item { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .log-item:first-of-type { border-top: 0; }
+  .log-item .meta { color: var(--muted); font-size: 13px; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--panel2); color: var(--accent2);
+          border: 1px solid var(--line); margin-left: 6px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+  .stat b { display: block; font-size: 22px; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .chart { display: flex; align-items: flex-end; gap: 10px; height: 140px; margin-top: 10px; }
+  .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .stack { width: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 6px; overflow: hidden; }
+  .stack i { display: block; }
+  .stack .hiit { background: var(--accent); } .stack .aero { background: var(--accent2); }
+  .col small { color: var(--muted); font-size: 11px; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 10px; }
+  .legend i:first-child { margin-left: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; border-top: 0; }
+  .note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>HIIT<span>Track</span></h1>
+    <div class="badge">Week 1 · mockup data</div>
+  </header>
+
+  <nav id="tabs">
+    <button data-view="workout" class="active">Workout</button>
+    <button data-view="cardio">Cardio</button>
+    <button data-view="progress">Progress</button>
+  </nav>
+
+  <!-- WORKOUT -->
+  <section id="workout" class="view active">
+    <div class="days" id="days"></div>
+    <div class="card">
+      <div class="progress-label" id="plabel"></div>
+      <div class="bar"><div id="pbar"></div></div>
+    </div>
+    <div id="blocks"></div>
+    <button class="primary" id="finish">Finish session</button>
+  </section>
+
+  <!-- CARDIO -->
+  <section id="cardio" class="view">
+    <div class="card">
+      <h3>Log aerobic cardio</h3>
+      <div class="grid2">
+        <div><label>Date</label><input type="date" id="cDate"></div>
+        <div><label>Activity</label>
+          <select>
+            <option>Assault bike (steady)</option><option>Run</option><option>Row / paddle trainer</option>
+            <option>Jump rope (steady)</option><option>Walk / hike</option><option>Other</option>
+          </select></div>
+        <div><label>Duration (min)</label><input type="number" placeholder="40"></div>
+        <div><label>Distance (km, optional)</label><input type="number" placeholder="12.5"></div>
+        <div><label>Avg heart rate</label><input type="number" placeholder="142"></div>
+        <div><label>Max heart rate</label><input type="number" placeholder="158"></div>
+      </div>
+      <label>Effort (RPE): <b id="rpeVal">6</b>/10</label>
+      <input type="range" min="1" max="10" value="6" id="rpe">
+      <label>Notes</label>
+      <textarea rows="2" placeholder="Zone 2, felt good…"></textarea>
+      <button class="primary">Save cardio session</button>
+    </div>
+    <div class="card">
+      <h3>Recent</h3>
+      <div id="cardioLog"></div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="progress" class="view">
+    <div class="stats">
+      <div class="stat"><b>2 / 3</b><span>HIIT sessions this week</span></div>
+      <div class="stat"><b>118</b><span>total minutes</span></div>
+      <div class="stat"><b>3</b><span>week streak</span></div>
+    </div>
+    <div class="card">
+      <h3>Weekly minutes</h3>
+      <div class="chart" id="chart"></div>
+      <div class="legend"><i style="background:var(--accent)"></i>HIIT<i style="background:var(--accent2)"></i>Aerobic</div>
+    </div>
+    <div class="card">
+      <h3>Strength: personal bests</h3>
+      <table>
+        <tr><th>Lift</th><th>Best set</th><th>Date</th></tr>
+        <tr><td>KB swing</td><td>24 kg × 20</td><td>Dec 18</td></tr>
+        <tr><td>DB thruster</td><td>15 kg × 12</td><td>Dec 18</td></tr>
+        <tr><td>Goblet squat</td><td>24 kg × 12</td><td>Dec 22</td></tr>
+        <tr><td>Pull-up</td><td>BW × 8</td><td>Dec 20</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <div class="note">Mockup only: nothing is saved yet.</div>
+</div>
+
+<script>
+// ---- Sample data (will move to real storage later) ----
+const PLAN = [
+  { name: "Day 1", sub: "Power + Bike", blocks: [
+    { title: "Bike intervals", time: "10 min", fmt: "10 × 30s hard / 30s easy", type: "rounds", rounds: 10 },
+    { title: "Power circuit", time: "15 min", fmt: "5 rounds · 40s on / 20s off", type: "strength", rounds: 5,
+      ex: [["KB swing", "kg", 20], ["Box jump", "cm", 12], ["DB thruster", "kg", 12]] },
+    { title: "EMOM", time: "10 min", fmt: "Odd: 5–8 pull-ups · Even: 20 rope slams", type: "rounds", rounds: 5 },
+    { title: "Bike finisher", time: "5 min", fmt: "5 × 20s all-out / 40s easy", type: "rounds", rounds: 5 },
+  ]},
+  { name: "Day 2", sub: "Upper + Ropes", blocks: [
+    { title: "Ropes + paddle", time: "12 min", fmt: "4 rounds · 40s on / 20s off", type: "rounds", rounds: 4 },
+    { title: "Upper circuit", time: "16 min", fmt: "4 rounds · 45s on / 15s off", type: "strength", rounds: 4,
+      ex: [["Pull-up", "kg", 8], ["DB renegade row", "kg", 10], ["KB clean & press", "kg", 12], ["Push-up", "kg", 15]] },
+    { title: "Jump rope", time: "10 min", fmt: "10 × 40s on / 20s off", type: "rounds", rounds: 10 },
+    { title: "Rope slam burnout", time: "2 min", fmt: "4 × 20s on / 10s off", type: "rounds", rounds: 4 },
+  ]},
+  { name: "Day 3", sub: "Legs + Metabolic", blocks: [
+    { title: "Bike intervals", time: "12 min", fmt: "6 × 1 min hard / 1 min easy", type: "rounds", rounds: 6 },
+    { title: "Leg circuit", time: "18 min", fmt: "3 rounds · 45s on / 15s off", type: "strength", rounds: 3,
+      ex: [["Goblet squat", "kg", 12], ["DB reverse lunge", "kg", 10], ["Box jump / step-up", "cm", 10],
+           ["KB swing (1-arm)", "kg", 10], ["Jump rope", "", 0], ["Burpee", "", 10]] },
+    { title: "Paddle + ropes", time: "10 min", fmt: "5 rounds of 2 min", type: "rounds", rounds: 5 },
+  ]},
+];
+const CARDIO = [
+  ["Dec 23", "Assault bike (steady)", "40 min · 138 bpm · RPE 5", "Zone 2"],
+  ["Dec 21", "Run", "35 min · 5.2 km · 150 bpm · RPE 6", "Easy loop"],
+  ["Dec 19", "Row / paddle trainer", "30 min · 132 bpm · RPE 5", ""],
+];
+const WEEKS = [["W-3", 120, 40], ["W-2", 110, 60], ["W-1", 125, 50], ["This", 80, 40]];
+
+// ---- Tabs ----
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button, .view").forEach(e => e.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.view).classList.add("active");
+});
+
+// ---- Workout view ----
+let current = 0;
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+function renderDays() {
+  const days = document.getElementById("days"); days.innerHTML = "";
+  PLAN.forEach((d, i) => {
+    const b = el("button", "day" + (i === current ? " active" : "") + (i === 0 ? " done" : ""), `<b>${d.name}</b><small>${d.sub}</small>`);
+    b.onclick = () => { current = i; renderDays(); renderBlocks(); };
+    days.appendChild(b);
+  });
+}
+
+function renderBlocks() {
+  const root = document.getElementById("blocks"); root.innerHTML = "";
+  PLAN[current].blocks.forEach(bl => {
+    const card = el("div", "card", `<h3>${bl.title}<span class="time">${bl.time}</span></h3><div class="fmt">${bl.fmt}</div>`);
+    if (bl.type === "rounds") {
+      const r = el("div", "rounds");
+      for (let i = 1; i <= bl.rounds; i++) {
+        const c = el("div", "round", i); c.onclick = () => { c.classList.toggle("done"); updateProgress(); }; r.appendChild(c);
+      }
+      card.appendChild(r);
+    } else {
+      bl.ex.forEach(([name, unit, reps]) => {
+        const ex = el("div", "ex", `<div class="ex-name">${name}</div>`);
+        const sets = el("div", "sets");
+        for (let i = 1; i <= bl.rounds; i++) {
+          const s = el("div", "set", `<span class="n">${i}</span>` +
+            (unit ? `<input type="number" placeholder="${unit}" aria-label="${unit}"><span class="x">×</span>` : "") +
+            `<input type="number" placeholder="reps" value="${reps || ""}" aria-label="reps"><button aria-label="done">✓</button>`);
+          s.querySelector("button").onclick = () => { s.classList.toggle("done"); updateProgress(); };
+          sets.appendChild(s);
+        }
+        ex.appendChild(sets); card.appendChild(ex);
+      });
+      card.appendChild(el("div", "hint", "Last time: previous weights will appear here."));
+    }
+    root.appendChild(card);
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const all = document.querySelectorAll("#blocks .round, #blocks .set");
+  const done = document.querySelectorAll("#blocks .round.done, #blocks .set.done").length;
+  const pct = all.length ? Math.round(done / all.length * 100) : 0;
+  document.getElementById("pbar").style.width = pct + "%";
+  document.getElementById("plabel").textContent = `${PLAN[current].name} · ${PLAN[current].sub} — ${done}/${all.length} complete (${pct}%)`;
+}
+
+// ---- Cardio view ----
+document.getElementById("cDate").valueAsDate = new Date();
+document.getElementById("rpe").oninput = e => document.getElementById("rpeVal").textContent = e.target.value;
+document.getElementById("cardioLog").innerHTML = CARDIO.map(([d, a, m, n]) =>
+  `<div class="log-item"><div><b>${a}</b>${n ? `<span class="pill">${n}</span>` : ""}<div class="meta">${m}</div></div><div class="meta">${d}</div></div>`).join("");
+
+// ---- Progress view ----
+const max = Math.max(...WEEKS.map(w => w[1] + w[2]));
+document.getElementById("chart").innerHTML = WEEKS.map(([l, h, a]) =>
+  `<div class="col"><div class="stack" style="height:${(h + a) / max * 100}%"><i class="aero" style="height:${a / (h + a) * 100}%"></i><i class="hiit" style="height:${h / (h + a) * 100}%"></i></div><small>${l}</small></div>`).join("");
+
+renderDays(); renderBlocks();
+</script>
+</body>
+</html>
